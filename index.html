@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고려대학교 수강신청 도우미</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --ku-crimson: #820024;
+            --ku-crimson-light: #a3103c;
+            --ku-crimson-dark: #5c0018;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --danger: #dc3545;
+            --success: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffffff 0%, var(--bg-color) 100%);
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-logo {
+            font-size: 3rem;
+            color: var(--ku-crimson);
+            margin-bottom: 1rem;
+        }
+
+        .login-card h1 {
+            color: var(--ku-crimson);
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--ku-crimson);
+            box-shadow: 0 0 0 3px rgba(130, 0, 36, 0.1);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--ku-crimson);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--ku-crimson-light);
+            transform: translateY(-2px);
+        }
+
+        /* App Screen */
+        #app-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: var(--ku-crimson);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-info {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        #logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        #logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            padding: 1.5rem;
+            gap: 1.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--ku-crimson-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-body {
+            padding: 1.25rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Left Panel - Search */
+        .search-panel {
+            flex: 1;
+            min-width: 300px;
+            max-width: 350px;
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .course-list {
+            list-style: none;
+        }
+
+        .course-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .course-item:hover {
+            border-color: var(--ku-crimson);
+            box-shadow: 0 2px 8px rgba(130, 0, 36, 0.1);
+        }
+
+        .course-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-major { background-color: #e3f2fd; color: #1976d2; }
+        .badge-elective { background-color: #f3e5f5; color: #7b1fa2; }
+
+        .course-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-main);
+        }
+
+        .course-info {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .course-code {
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .add-btn {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            background: none;
+            border: 1px solid var(--ku-crimson);
+            color: var(--ku-crimson);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            background: var(--ku-crimson);
+            color: white;
+        }
+
+        .add-btn:disabled {
+            border-color: var(--text-muted);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            background: none;
+        }
+
+        /* Center Panel - Timetable */
+        .timetable-panel {
+            flex: 2;
+            min-width: 400px;
+        }
+
+        .timetable-wrapper {
+            height: 100%;
+            overflow: auto;
+        }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            table-layout: fixed;
+        }
+
+        .timetable th, .timetable td {
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+        }
+
+        .timetable th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--text-main);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .timetable td {
+            height: 60px;
+            vertical-align: top;
+            position: relative;
+        }
+
+        .time-col {
+            width: 50px;
+            background-color: #f8f9fa;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .tt-cell {
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            position: relative;
+        }
+
+        .tt-course {
+            background-color: rgba(130, 0, 36, 0.1);
+            border-left: 3px solid var(--ku-crimson);
+            border-radius: 4px;
+            padding: 0.25rem;
+            font-size: 0.75rem;
+            margin: 2px;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .tt-course.conflict {
+            background-color: rgba(220, 53, 69, 0.15);
+            border-left-color: var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+
+        .tt-title {
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tt-room {
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Right Panel - Strategy */
+        .strategy-panel {
+            flex: 1.5;
+            min-width: 350px;
+        }
+
+        .selected-list {
+            margin-bottom: 1.5rem;
+        }
+
+        .selected-item {
+            background: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .selected-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .selected-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .strategy-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .strategy-controls select {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            background: white;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .remove-btn:hover {
+            color: var(--danger);
+        }
+
+        .strategy-action {
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .strategy-result {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .strategy-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--ku-gold);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .strategy-card-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .strategy-rank {
+            background: var(--ku-crimson);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .copy-btn {
+            background: #f1f3f5;
+            border: 1px solid #ced4da;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .copy-btn:hover {
+            background: #e9ecef;
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            .timetable-panel {
+                min-height: 400px;
+            }
+            .panel {
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h1>고려대학교 수강신청 도우미</h1>
+            <p>새내기를 위한 최적의 수강 시뮬레이션</p>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="student-id">학번 (10자리)</label>
+                    <input type="text" id="student-id" placeholder="예: 2026130557" maxlength="10" autocomplete="off" required>
+                </div>
+                <button type="submit" class="btn btn-primary">시작하기</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="app-screen">
+        <header>
+            <div class="header-title">
+                <i class="fa-solid fa-calendar-check"></i>
+                수강신청 도우미
+            </div>
+            <div class="user-info">
+                <span id="user-display">2026130557 님</span>
+                <button id="logout-btn"><i class="fa-solid fa-sign-out-alt"></i> 로그아웃</button>
+            </div>
+        </header>
+
+        <main class="main-container">
+            <!-- Left: Search Panel -->
+            <section class="panel search-panel">
+                <div class="panel-header">
+                    <span>강의 검색</span>
+                    <span class="text-muted" style="font-size:0.8rem; font-weight:normal;">Mock Data</span>
+                </div>
+                <div class="panel-body">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="search-input" placeholder="학수번호 또는 강의명 검색...">
+                    </div>
+                    <ul class="course-list" id="course-list">
+                        <!-- Courses rendered here -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Center: Timetable Panel -->
+            <section class="panel timetable-panel">
+                <div class="panel-header">
+                    <span>시간표 시뮬레이션</span>
+                    <span id="conflict-warning" style="color:var(--danger); font-size:0.8rem; display:none;">
+                        <i class="fa-solid fa-triangle-exclamation"></i> 시간 충돌 발생
+                    </span>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    <div class="timetable-wrapper">
+                        <table class="timetable">
+                            <thead>
+                                <tr>
+                                    <th class="time-col">교시</th>
+                                    <th>월</th>
+                                    <th>화</th>
+                                    <th>수</th>
+                                    <th>목</th>
+                                    <th>금</th>
+                                </tr>
+                            </thead>
+                            <tbody id="timetable-body">
+                                <!-- Grid generated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Strategy Panel -->
+            <section class="panel strategy-panel">
+                <div class="panel-header">
+                    <span>수강신청 전략</span>
+                    <span id="credit-total" style="font-size:0.9rem; color:var(--ku-crimson);">0 학점</span>
+                </div>
+                <div class="panel-body">
+                    <div class="selected-list" id="selected-list">
+                        <p style="color:var(--text-muted); text-align:center; margin-top:2rem;">희망 강의를 추가해주세요.</p>
+                        <!-- Selected courses here -->
+                    </div>
+
+                    <div class="strategy-action">
+                        <button id="generate-strategy-btn" class="btn btn-primary" style="background-color: var(--ku-gold); color: black; display:none;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 클릭 전략 카드 생성
+                        </button>
+                    </div>
+
+                    <div class="strategy-result" id="strategy-result">
+                        <h4 style="margin-bottom: 1rem; color:var(--ku-crimson-dark);">🚀 추천 클릭 순서</h4>
+                        <div id="strategy-cards">
+                            <!-- Strategy cards here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast">메시지</div>
+
+    <script>
+        // Mock Data
+        const mockCourses = [
+            { id: 'SOCI101', code: 'SOCI101', name: '사회학개론', prof: '김고대', type: '전공필수', credits: 3, room: '정경관 101', times: [{day: '화', period: 2}, {day: '목', period: 2}] },
+            { id: 'STAT101', code: 'STAT101', name: '통계학입문', prof: '이통계', type: '전공필수', credits: 3, room: '우당교양관 202', times: [{day: '수', period: 4}, {day: '금', period: 4}] },
+            { id: 'GEWR001', code: 'GEWR001', name: '글쓰기', prof: '박호랑', type: '교양필수', credits: 3, room: '우당교양관 301', times: [{day: '월', period: 3}, {day: '수', period: 3}] },
+            { id: 'GEHI002', code: 'GEHI002', name: '고전의이해', prof: '최역사', type: '교양', credits: 3, room: '문과대 405', times: [{day: '월', period: 2}, {day: '수', period: 2}] },
+            { id: 'SOCI205', code: 'SOCI205', name: '인간과사회', prof: '정인간', type: '전공선택', credits: 3, room: '정경관 102', times: [{day: '화', period: 2}, {day: '목', period: 3}] }, // 충돌 유도용 (화2)
+            { id: 'COMP101', code: 'COMP101', name: '컴퓨터프로그래밍', prof: '한컴공', type: '교양', credits: 3, room: '정보관 201', times: [{day: '월', period: 5}, {day: '수', period: 5}] },
+            { id: 'ENGL101', code: 'ENGL101', name: 'Academic English', prof: 'Smith', type: '교양필수', credits: 2, room: '국제관 101', times: [{day: '화', period: 6}, {day: '목', period: 6}] },
+            { id: 'SOCI301', code: 'SOCI301', name: '사회조사방법론', prof: '강조사', type: '전공필수', credits: 3, room: '정경관 303', times: [{day: '수', period: 1}, {day: '금', period: 1}] }
+        ];
+
+        // State
+        let currentUser = null;
+        let selectedCourseIds = [];
+        let coursePreferences = {}; // { courseId: { choice: 1|2, type: '전공'|'교양' } }
+
+        // DOM Elements
+        const loginScreen = document.getElementById('login-screen');
+        const appScreen = document.getElementById('app-screen');
+        const loginForm = document.getElementById('login-form');
+        const studentIdInput = document.getElementById('student-id');
+        const userDisplay = document.getElementById('user-display');
+        const logoutBtn = document.getElementById('logout-btn');
+        
+        const searchInput = document.getElementById('search-input');
+        const courseListEl = document.getElementById('course-list');
+        const timetableBody = document.getElementById('timetable-body');
+        const selectedListEl = document.getElementById('selected-list');
+        const creditTotalEl = document.getElementById('credit-total');
+        const conflictWarning = document.getElementById('conflict-warning');
+        
+        const generateStrategyBtn = document.getElementById('generate-strategy-btn');
+        const strategyResult = document.getElementById('strategy-result');
+        const strategyCardsEl = document.getElementById('strategy-cards');
+        const toastEl = document.getElementById('toast');
+
+        // Initialization
+        function init() {
+            initTimetableGrid();
+            checkLogin();
+            
+            // Event Listeners
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            searchInput.addEventListener('input', (e) => renderCourseList(e.target.value));
+            generateStrategyBtn.addEventListener('click', generateStrategy);
+        }
+
+        // Login Logic
+        function checkLogin() {
+            const savedUser = localStorage.getItem('ku_assistant_user');
+            if (savedUser) {
+                currentUser = savedUser;
+                showApp();
+            } else {
+                showLogin();
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const val = studentIdInput.value.trim();
+            if (/^\d{10}$/.test(val)) {
+                localStorage.setItem('ku_assistant_user', val);
+                currentUser = val;
+                showApp();
+            } else {
+                showToast('학번 10자리를 정확히 입력해주세요.');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('ku_assistant_user');
+            currentUser = null;
+            selectedCourseIds = [];
+            coursePreferences = {};
+            showLogin();
+        }
+
+        function showApp() {
+            loginScreen.style.display = 'none';
+            appScreen.style.display = 'flex';
+            userDisplay.textContent = `${currentUser} 님`;
+            
+            // Load saved data for user
+            loadUserData();
+            
+            renderCourseList();
+            updateUI();
+        }
+
+        function showLogin() {
+            appScreen.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            studentIdInput.value = '';
+        }
+
+        // Data Management
+        function loadUserData() {
+            const data = localStorage.getItem(`ku_data_${currentUser}`);
+            if (data) {
+                const parsed = JSON.parse(data);
+                selectedCourseIds = parsed.selectedCourseIds || [];
+                coursePreferences = parsed.coursePreferences || {};
+            } else {
+                selectedCourseIds = [];
+                coursePreferences = {};
+            }
+        }
+
+        function saveUserData() {
+            localStorage.setItem(`ku_data_${currentUser}`, JSON.stringify({
+                selectedCourseIds,
+                coursePreferences
+            }));
+        }
+
+        // UI Rendering - Search List
+        function renderCourseList(query = '') {
+            courseListEl.innerHTML = '';
+            const q = query.toLowerCase();
+            
+            const filtered = mockCourses.filter(c => 
+                c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                courseListEl.innerHTML = '<li style="text-align:center; color:#888; padding:1rem;">검색 결과가 없습니다.</li>';
+                return;
+            }
+
+            filtered.forEach(course => {
+                const isSelected = selectedCourseIds.includes(course.id);
+                const badgeClass = course.type.includes('전공') ? 'badge-major' : 'badge-elective';
+                
+                const timeStr = course.times.map(t => `${t.day}${t.period}`).join(', ');
+
+                const li = document.createElement('li');
+                li.className = 'course-item';
+                li.innerHTML = `
+                    <span class="course-badge ${badgeClass}">${course.type}</span>
+                    <div class="course-title">${course.name}</div>
+                    <div class="course-info"><span class="course-code">${course.code}</span> | ${course.credits}학점</div>
+                    <div class="course-info"><i class="fa-regular fa-clock"></i> ${timeStr} | ${course.prof}</div>
+                    <button class="add-btn" onclick="addCourse('${course.id}')" ${isSelected ? 'disabled' : ''} title="추가하기">
+                        <i class="fa-solid ${isSelected ? 'fa-check' : 'fa-plus'}"></i>
+                    </button>
+                `;
+                courseListEl.appendChild(li);
+            });
+        }
+
+        // Course Actions
+        window.addCourse = function(id) {
+            if (selectedCourseIds.includes(id)) return;
+            
+            const course = mockCourses.find(c => c.id === id);
+            
+            selectedCourseIds.push(id);
+            // Default preferences
+            coursePreferences[id] = {
+                choice: '1',
+                type: course.type.includes('전공') ? 'major' : 'elective'
+            };
+            
+            saveUserData();
+            updateUI();
+            showToast(`${course.name} 추가됨`);
+        };
+
+        window.removeCourse = function(id) {
+            selectedCourseIds = selectedCourseIds.filter(cid => cid !== id);
+            delete coursePreferences[id];
+            saveUserData();
+            updateUI();
+        };
+
+        window.updatePreference = function(id, field, value) {
+            if (coursePreferences[id]) {
+                coursePreferences[id][field] = value;
+                saveUserData();
+            }
+        };
+
+        // Update All UI Components
+        function updateUI() {
+            renderCourseList(searchInput.value);
+            renderSelectedList();
+            renderTimetable();
+            
+            // Generate button visibility
+            if (selectedCourseIds.length > 0) {
+                generateStrategyBtn.style.display = 'block';
+            } else {
+                generateStrategyBtn.style.display = 'none';
+                strategyResult.style.display = 'none';
+            }
+        }
+
+        // UI Rendering - Selected List
+        function renderSelectedList() {
+            selectedListEl.innerHTML = '';
+            let totalCredits = 0;
+
+            if (selectedCourseIds.length === 0) {
+                selectedListEl.innerHTML = '<p style="color:var(--text-muted); text-align:center; margin-top:2rem;">희망 강의를 추가해주세요.</p>';
+                creditTotalEl.textContent = '0 학점';
+                return;
+            }
+
+            selectedCourseIds.forEach(id => {
+                const course = mockCourses.find(c => c.id === id);
+                if (!course) return;
+                
+                totalCredits += course.credits;
+                const pref = coursePreferences[id] || { choice: '1', type: 'elective' };
+
+                const div = document.createElement('div');
+                div.className = 'selected-item';
+                div.innerHTML = `
+                    <div class="selected-info" style="flex:1;">
+                        <h4>${course.name} <span style="font-weight:normal; font-size:0.8rem; color:#666;">(${course.code})</span></h4>
+                        <div class="strategy-controls">
+                            <select onchange="updatePreference('${id}', 'choice', this.value)">
+                                <option value="1" ${pref.choice === '1' ? 'selected' : ''}>1지망</option>
+                                <option value="2" ${pref.choice === '2' ? 'selected' : ''}>2지망</option>
+                                <option value="3" ${pref.choice === '3' ? 'selected' : ''}>3지망</option>
+                            </select>
+                            <select onchange="updatePreference('${id}', 'type', this.value)">
+                                <option value="major" ${pref.type === 'major' ? 'selected' : ''}>전공필수/선택</option>
+                                <option value="elective" ${pref.type === 'elective' ? 'selected' : ''}>교양/기타</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeCourse('${id}')" title="삭제">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                selectedListEl.appendChild(div);
+            });
+
+            creditTotalEl.textContent = `${totalCredits} 학점`;
+        }
+
+        // UI Rendering - Timetable
+        function initTimetableGrid() {
+            timetableBody.innerHTML = '';
+            for (let i = 1; i <= 9; i++) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td class="time-col">${i}교시</td>
+                                <td id="cell-월-${i}" class="tt-cell"></td>
+                                <td id="cell-화-${i}" class="tt-cell"></td>
+                                <td id="cell-수-${i}" class="tt-cell"></td>
+                                <td id="cell-목-${i}" class="tt-cell"></td>
+                                <td id="cell-금-${i}" class="tt-cell"></td>`;
+                timetableBody.appendChild(tr);
+            }
+        }
+
+        function renderTimetable() {
+            // Clear cells
+            const days = ['월', '화', '수', '목', '금'];
+            for (let i = 1; i <= 9; i++) {
+                days.forEach(day => {
+                    const cell = document.getElementById(`cell-${day}-${i}`);
+                    if (cell) cell.innerHTML = '';
+                });
+            }
+
+            let hasConflict = false;
+            const gridMap = {}; // "day-period" -> [courses]
+
+            selectedCourseIds.forEach(id => {
+                const course = mockCourses.find(c => c.id === id);
+                if (!course) return;
+
+                course.times.forEach(t => {
+                    const key = `${t.day}-${t.period}`;
+                    if (!gridMap[key]) gridMap[key] = [];
+                    gridMap[key].push(course);
+                });
+            });
+
+            for (const key in gridMap) {
+                const coursesInCell = gridMap[key];
+                const cell = document.getElementById(`cell-${key}`);
+                if (!cell) continue;
+
+                const isConflict = coursesInCell.length > 1;
+                if (isConflict) hasConflict = true;
+
+                coursesInCell.forEach((course, idx) => {
+                    const div = document.createElement('div');
+                    div.className = `tt-course ${isConflict ? 'conflict' : ''}`;
+                    // If conflict, stack them slightly
+                    if (isConflict) {
+                        div.style.top = `${idx * 15}px`;
+                        div.style.left = `${idx * 5}px`;
+                        div.style.zIndex = idx;
+                    }
+                    div.innerHTML = `
+                        <div class="tt-title">${course.name}</div>
+                        <div class="tt-room">${course.room}</div>
+                    `;
+                    div.title = `${course.name} (${course.code})`;
+                    cell.appendChild(div);
+                });
+            }
+
+            conflictWarning.style.display = hasConflict ? 'inline-block' : 'none';
+        }
+
+        // Strategy Generation
+        function generateStrategy() {
+            if (selectedCourseIds.length === 0) return;
+
+            const coursesToSort = selectedCourseIds.map(id => {
+                const c = mockCourses.find(c => c.id === id);
+                const p = coursePreferences[id] || {choice: '1', type: 'elective'};
+                return { ...c, pref: p };
+            });
+
+            // Sorting logic:
+            // 1. Choice (1지망 > 2지망 > 3지망)
+            // 2. Type (major > elective) - 전공이 보통 더 빡셈
+            // 3. Credits (높은 순)
+            coursesToSort.sort((a, b) => {
+                if (a.pref.choice !== b.pref.choice) return a.pref.choice.localeCompare(b.pref.choice);
+                if (a.pref.type !== b.pref.type) return a.pref.type === 'major' ? -1 : 1;
+                return b.credits - a.credits;
+            });
+
+            strategyCardsEl.innerHTML = '';
+            coursesToSort.forEach((course, index) => {
+                const div = document.createElement('div');
+                div.className = 'strategy-card';
+                div.innerHTML = `
+                    <div class="strategy-card-info">
+                        <div class="strategy-rank">${index + 1}</div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.95rem;">${course.name}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);">${course.pref.choice}지망 | ${course.pref.type==='major'?'전공':'교양'}</div>
+                        </div>
+                    </div>
+                    <button class="copy-btn" onclick="copyCode(this, '${course.code}')">
+                        <i class="fa-regular fa-copy"></i> 복사
+                    </button>
+                `;
+                strategyCardsEl.appendChild(div);
+            });
+
+            strategyResult.style.display = 'block';
+            
+            // Scroll to result smoothly
+            strategyResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        window.copyCode = function(btn, code) {
+            navigator.clipboard.writeText(code).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> 복사됨';
+                btn.classList.add('copied');
+                showToast(`학수번호 ${code} 복사 완료!`);
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        };
+
+        // Utility: Toast
+        let toastTimeout;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // Run
+        init();
+    </script>
+</body>
+</html>
